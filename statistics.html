@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task Statistics</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <h1>Task Statistics</h1>
+    <p>Student ID: 73497</p>
+    <p><a href="./index.html">Back to Task Manager</a></p>
+
+    <button id="refresh" type="button">Refresh Statistics</button>
+    <p id="status" role="status"></p>
+
+    <h2>Overview</h2>
+    <ul id="overview"></ul>
+
+    <h2>Tasks by category</h2>
+    <ul id="category-counts"></ul>
+
+    <script>
+        const refreshButton = document.querySelector("#refresh");
+        const statusMessage = document.querySelector("#status");
+        const overview = document.querySelector("#overview");
+        const categoryCounts = document.querySelector("#category-counts");
+
+        async function readRows(config, table, columns) {
+            const rows = [];
+
+            while (true) {
+                const params = new URLSearchParams({
+                    select: columns,
+                    order: "id.asc",
+                    limit: "100",
+                    offset: String(rows.length)
+                });
+
+                const response = await fetch(
+                    `${config.supabaseUrl}/rest/v1/${table}?${params}`,
+                    {
+                        headers: { apikey: config.supabaseKey },
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Could not load ${table} (HTTP ${response.status}).`);
+                }
+
+                const page = await response.json();
+                if (page.length === 0) {
+                    return rows;
+                }
+
+                rows.push(...page);
+            }
+        }
+
+        function showList(list, lines) {
+            list.replaceChildren();
+
+            for (const line of lines) {
+                const item = document.createElement("li");
+                item.textContent = line;
+                list.append(item);
+            }
+        }
+
+        async function refreshStatistics() {
+            refreshButton.disabled = true;
+            statusMessage.textContent = "Loading statistics…";
+
+            try {
+                const response = await fetch("./config.json");
+                if (!response.ok) {
+                    throw new Error(`Could not load config.json (HTTP ${response.status}).`);
+                }
+
+                const config = await response.json();
+                const [tasks, categories] = await Promise.all([
+                    readRows(config, "tasks", "id,completed,category_id"),
+                    readRows(config, "categories", "id,name")
+                ]);
+
+                const total = tasks.length;
+                const completed = tasks.filter((task) => task.completed).length;
+                const completionRate = total === 0 ? 0 : (completed / total) * 100;
+
+                const counts = new Map();
+                for (const task of tasks) {
+                    const categoryId = task.category_id;
+                    counts.set(categoryId, (counts.get(categoryId) ?? 0) + 1);
+                }
+
+                showList(overview, [
+                    `Total tasks: ${total}`,
+                    `Completed tasks: ${completed}`,
+                    `Incomplete tasks: ${total - completed}`,
+                    `Completion rate: ${completionRate.toFixed(1)}%`
+                ]);
+
+                showList(categoryCounts, categories.map((category) =>
+                    `${category.name}: ${counts.get(category.id) ?? 0}`
+                ));
+
+                statusMessage.textContent = "";
+            } catch (error) {
+                statusMessage.textContent = error.message;
+            } finally {
+                refreshButton.disabled = false;
+            }
+        }
+
+        refreshButton.addEventListener("click", refreshStatistics);
+        refreshStatistics();
+    </script>
+</body>
+</html>
