@@ -1,0 +1,33 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 700px;
+  margin: 30px auto;
+  padding: 0 10px;
+}
+
+input, select, button {
+  padding: 5px;
+  margin: 3px 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+#taskList li {
+  border: 1px solid #ccc;
+  padding: 8px;
+  margin-bottom: 6px;
+}
+
+.done {
+  text-decoration: line-through;
+  color: gray;
+}
+
+.category {
+  background: #eee;
+  padding: 2px 6px;
+  font-size: 12px;
+}

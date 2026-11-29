@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Task Manager</h1>
+  <a href="statistics.html">Statistics</a>
+
+  <h2>Categories</h2>
+  <ul id="categoryList"></ul>
+  <input type="text" id="categoryName" placeholder="New category">
+  <button onclick="addCategory()">Add category</button>
+
+  <h2 id="formTitle">New task</h2>
+  <input type="text" id="title" placeholder="Title">
+  <input type="text" id="description" placeholder="Description">
+  <select id="category"></select>
+  <button onclick="saveTask()">Save</button>
+  <button onclick="cancelEdit()">Cancel</button>
+
+  <h2>Tasks</h2>
+  <div>
+    Category:
+    <select id="filterCategory" onchange="loadTasks()">
+      <option value="">All</option>
+    </select>
+    Status:
+    <select id="filterStatus" onchange="loadTasks()">
+      <option value="">All</option>
+      <option value="false">Incomplete</option>
+      <option value="true">Completed</option>
+    </select>
+  </div>
+  <ul id="taskList"></ul>
+
+  <script src="app.js"></script>
+</body>
+</html>
