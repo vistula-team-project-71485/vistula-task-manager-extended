@@ -45,5 +45,5 @@ Filters can be combined, e.g. `/tasks?category_id=eq.1&completed=eq.false`.
 
 ## Pull Requests
 
-- Statistics page in my repo: https://github.com/vistula-team-project-71485/vistula-task-manager-extended/pull/1
-- Statistics page in partner's repo: https://github.com/PARTNER/vistula-task-manager-extended/pull/1
+- Statistics page added to my repo by my partner (73497): https://github.com/vistula-team-project-71485/vistula-task-manager-extended/pull/1
+- Statistics page I added to my partner's repo: https://github.com/vistula-team-project-73497/vistula-task-manager-extended/pull/1
